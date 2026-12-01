@@ -4,7 +4,7 @@ This repository contains the code template for the fourth homework assignment of
 to train a network that listens to a radio recording of **Morse code** and writes down the text that was sent:
 **audio in, text out**.
 
-> ⏰ **Deadline: ❓ (TBD)**
+> ⏰ **Deadline: 20.12.2026 23:59**
 >
 > ⚠️ **Homework (normal track, 10 points)**: complete the template (`model.py`, `train.py`) and improve it as you like
 > (architecture, hyperparameters, features, training), but train it **from scratch**: no pretrained models or weights.
@@ -55,7 +55,7 @@ averaged over the clips. Lower is better; 0 is perfect. Both texts are compared 
 ## 📁 Repository Structure
 
 ```
-hw4-morse/
+DPL-HW4/
 ├── data/                # a small dummy version of the dataset (see 3️⃣)
 ├── confs/config.yml     # Hyperparameters and paths
 ├── model.py             # Characters, features, model and transcribe() (everything the grader uses)
@@ -74,7 +74,8 @@ hw4-morse/
 
 ### 1️⃣ Clone the repository
 ```bash
-git clone <repository url>
+git clone https://github.com/Piyush-555/DPL-HW4.git
+cd DPL-HW4
 ```
 
 ### 2️⃣ Set up your environment
@@ -267,8 +268,10 @@ Anything else is not available, and there is no internet.
 A separate, **optional** submission on the **tournament** track (`data/tournament/`): the same task on harder
 recordings: the sender may use one of a few different Morse alphabets, announced at the start of the clip, and
 sometimes makes keying mistakes (the label is still the intended text). Submissions are ranked by their CER on a
-private tournament test set. **Bonus points** on top of the 10 of the homework (max 5): every valid submission 1,
-the better half of the ranking 2, the best 25 % 3; the winner gets +2 more, the second place +1 more.
+private tournament test set; you can submit **at most 11 times**. **Only your last submission counts**: BRUTE does
+not keep your best one, so if an earlier submission was better, upload it again as your last one. **Bonus points** on
+top of the 10 of the homework (max 5): every valid submission 1, the better half of the ranking 2, the best 25 % 3;
+the winner gets +2 more, the second place +1 more.
 
 Here you are **free**: you do not have to follow the template. Fine-tune a **pretrained model** (speech models, audio
 models, anything you find) or train a **different architecture from scratch**; any loss and decoding. Write it in
@@ -291,15 +294,16 @@ with `python evaluate.py --tournament --data-dir data/tournament/train --weights
 ---
 
 ## 📦 Submission
-A **zip file** of at most **500 MB** with the files **in the root of the zip**
+Upload to **BRUTE** a **zip file** of at most **500 MB** with the files **in the root of the zip**
 (`zip hw4.zip model.py train.py confs/config.yml weights.pth`):
 - ✅ `model.py` - characters, features, your model and `transcribe` (self-contained, the grader imports only this)
 - ✅ `train.py` - the template filled in by you (the script that trained your weights)
 - ✅ `confs/config.yml` - your hyperparameters
 - ✅ `weights.pth` - trained weights (`state_dict`)
 
-The tournament is a separate zip (at most 500 MB) with `model_tournament.py`, `train.py` (the script that trained
-your tournament model, it may be a modified copy), `confs/config.yml` and `weights_tournament.pth`.
+The tournament is a separate BRUTE task with its own zip (at most 500 MB): `model_tournament.py`, `train.py`
+(the script that trained your tournament model, it may be a modified copy), `confs/config.yml` and
+`weights_tournament.pth`.
 
 If the weights exceed the limit, save them in half precision:
 `torch.save({k: v.half() for k, v in model.state_dict().items()}, "weights.pth")`.
