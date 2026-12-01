@@ -1,0 +1,8 @@
+# Python 3.13, as in the grader's image (BRUTE: Debian trixie, Python 3.13, PyTorch 2.8.0, CUDA 12.4)
+torch==2.8.0
+numpy==2.2.4
+scipy==1.15.3
+PyYAML==6.0.2
+tqdm==4.67.1
+matplotlib==3.10.9
+jupyter

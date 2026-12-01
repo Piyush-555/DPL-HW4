@@ -1,0 +1,13 @@
+data_dir: "data/normal"  # track folder with train/ (data/normal for the homework, data/tournament for the tournament); absolute paths are safer, ~ is not expanded
+random_seed: 42
+val_fraction: 0.05      # part of the training clips held out for validation (there is no separate val set)
+
+### TODO 3.4 ###
+# Replace every ❓ by a value: clips per batch, (initial) learning rate, number of epochs, data loading worker
+# processes (at most the CPU cores of your job) and the validation period in epochs (1 = after every epoch).
+# Start with small, safe values; tune them once the whole pipeline works.
+batch_size: ❓
+learning_rate: ❓
+num_epochs: ❓
+num_workers: ❓
+validate_every: ❓
