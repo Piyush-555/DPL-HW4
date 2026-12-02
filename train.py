@@ -7,11 +7,12 @@ FIXED INTERFACE (used by evaluate.py; keep the names and the arguments, marked "
     evaluate(model, dataset, device, max_clips=None)
     run_training(train_loader, val_set, config, exp_dir, logger, model, device)
 GIVEN CODE (do not change): get_device, split_train_val, iter_clips, edit_distance, normalize, cer,
-    setup_experiment_dir, main. Write your code inside the TODO blocks; add your own helper functions if you need.
+    warmup_cosine_scheduler, setup_experiment_dir, main. Write your code inside the TODO blocks; add your own helper functions if you need.
 """
 import argparse
 import csv
 import logging
+import math
 import os
 import sys
 from datetime import datetime
@@ -160,6 +161,22 @@ def evaluate(model, dataset, device, max_clips=None):
     return float(np.mean(errors)), examples
 
 
+# GIVEN: do not change.
+def warmup_cosine_scheduler(optimizer, warmup_steps, total_steps):
+    """Learning rate schedule for transformers, updated after EVERY batch (`scheduler.step()` in run_training).
+
+    The learning rate grows linearly from ~0 to config["learning_rate"] over the first `warmup_steps` batches (at the
+    start the weights are random and big steps can break the training of a transformer), then decreases along a
+    cosine to 0 at `total_steps` (the last batch of the last epoch): smaller steps at the end let it settle.
+    """
+    def factor(step):
+        if step < warmup_steps:
+            return (step + 1) / warmup_steps
+        progress = min(1.0, (step - warmup_steps) / max(1, total_steps - warmup_steps))
+        return 0.5 * (1.0 + math.cos(math.pi * progress))
+    return torch.optim.lr_scheduler.LambdaLR(optimizer, factor)
+
+
 # FIXED: name and arguments. GRADED (1 point: a few epochs on synthetic clips must change the weights, give a finite
 # loss and save the best model).
 def run_training(train_loader, val_set, config, exp_dir, logger, model, device):
@@ -170,13 +187,12 @@ def run_training(train_loader, val_set, config, exp_dir, logger, model, device):
     """
     best_cer = float("inf")
     ### TODO 5.1 ###
-    # The loss is given: `sequence_loss` in model.py (read its description). Create the optimizer (AdamW works well for
-    # transformers) and optionally a learning rate scheduler (stepped once per epoch below; a scheduler that you step
-    # after every batch, e.g. a warmup followed by a decay, goes into TODO 5.6 instead: then leave `scheduler = None`
-    # here). Transformers usually need a few hundred steps of warmup (a learning rate growing from ~0).
+    # The loss is given: `sequence_loss` in model.py (read its description). Create the optimizer with the learning
+    # rate config["learning_rate"] (AdamW, e.g. with weight_decay=0.01, works well for transformers).
     criterion = sequence_loss
     optimizer = ...
-    scheduler = None
+    # GIVEN: warmup + cosine decay of the learning rate, updated after every batch (see warmup_cosine_scheduler).
+    scheduler = warmup_cosine_scheduler(optimizer, config["warmup_steps"], config["num_epochs"] * len(train_loader))
 
     for epoch in range(config["num_epochs"]):
         ### TODO 5.2 ###
@@ -196,14 +212,13 @@ def run_training(train_loader, val_set, config, exp_dir, logger, model, device):
             loss = ...
 
             ### TODO 5.6 ###
-            # Backpropagate the loss and make an optimizer step (gradient clipping can help with stability).
+            # Backpropagate the loss and make an optimizer step (gradient clipping, e.g. to norm 1.0, helps stability).
 
+            scheduler.step()  # GIVEN: the next learning rate (after the optimizer step)
             trn_loss += loss.item()
             n_batches += 1
-            pbar.set_postfix({"Loss": f"{trn_loss / n_batches:.4f}"})
+            pbar.set_postfix({"Loss": f"{trn_loss / n_batches:.4f}", "lr": f"{scheduler.get_last_lr()[0]:.1e}"})
 
-        if scheduler is not None:
-            scheduler.step()
         logger.info(f"Epoch {epoch + 1}/{config['num_epochs']}, Train Loss: {trn_loss / max(1, n_batches):.4f}")
 
         if (epoch + 1) % config["validate_every"] == 0:

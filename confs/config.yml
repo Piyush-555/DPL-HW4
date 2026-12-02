@@ -11,3 +11,4 @@ learning_rate: ❓
 num_epochs: ❓
 num_workers: ❓
 validate_every: ❓
+warmup_steps: 1000         # batches of linear learning rate warmup (see warmup_cosine_scheduler in train.py)

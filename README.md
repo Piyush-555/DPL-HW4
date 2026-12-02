@@ -161,7 +161,7 @@ and estimate the time per epoch. Copy `experiments/` back with `rsync -avP`.
   the hints in the docstring and [`eda.ipynb`](eda.ipynb))
 - **3.2** ⭐ `collate_fn` (`train.py`): pad clips and labels of different lengths into one batch
 - **3.3** ⭐ `create_dataloaders` (`train.py`): the training and the validation `DataLoader`
-- **3.4** `confs/config.yml`: replace the ❓ by values
+- **3.4** `confs/config.yml`: replace the ❓ by values (`warmup_steps` is given)
 
 **4. 🏗️ Model** (`model.py`): a transformer encoder; the loss and the decoding are given
 - **4.1** ⭐ `attention(q, k, v, key_padding_mask)`: scaled dot-product attention with a padding mask, written with
@@ -175,7 +175,8 @@ and estimate the time per epoch. Copy `experiments/` back with `rsync -avP`.
 - **4.7** `transcribe(waveform)`: features -> network -> `greedy_decode` -> text. **The grader calls this.**
 
 **5. 🔄 Training loop** ⭐ (`run_training` in `train.py`)
-- **5.1** optimizer and (optional) scheduler; the loss is the given `sequence_loss`
+- **5.1** the optimizer; the loss (`sequence_loss`) and the learning rate schedule (`warmup_cosine_scheduler`,
+  warmup + cosine decay, stepped after every batch) are given
 - **5.2** training mode
 - **5.3** batch to the device
 - **5.4** reset the gradients
@@ -201,7 +202,7 @@ once everything works you may improve the model (layers, sizes, features, traini
 | File | Keep the name and the arguments (the body is yours) | Do not change at all |
 |------|------------------------------------------------------|----------------------|
 | `model.py` | `text_to_ids(text)`, `ids_to_text(ids)`, `get_features(waveform)` (returns `[channels, frames]`), `sinusoidal_positions(T, d_model)`, `attention(q, k, v, key_padding_mask=None)`, `MultiHeadSelfAttention(d_model, num_heads, dropout=0.1)` and `TransformerBlock(d_model, num_heads, dropout=0.1)` with `forward(x, key_padding_mask)`, `MyModel` (`MyModel()` without arguments), `MyModel.forward(features, lengths)` (returns `(log_probs, out_lengths)`), `MyModel.transcribe(waveform)` (returns a `str`) | `SAMPLE_RATE`, `ALPHABET`, `END`, `NUM_CLASSES`, `sequence_loss`, `greedy_decode` |
-| `train.py` | `MorseDataset(root, train=False)` with `samples`, `__len__`, `load_waveform(idx)`, `__getitem__(idx)`; `collate_fn(batch)`; `create_dataloaders(train_set, val_set, config)`; `evaluate(model, dataset, device, max_clips=None)`; `run_training(train_loader, val_set, config, exp_dir, logger, model, device)` | `get_device`, `split_train_val`, `iter_clips`, `edit_distance`, `normalize`, `cer`, `setup_experiment_dir`, `main` |
+| `train.py` | `MorseDataset(root, train=False)` with `samples`, `__len__`, `load_waveform(idx)`, `__getitem__(idx)`; `collate_fn(batch)`; `create_dataloaders(train_set, val_set, config)`; `evaluate(model, dataset, device, max_clips=None)`; `run_training(train_loader, val_set, config, exp_dir, logger, model, device)` | `get_device`, `split_train_val`, `iter_clips`, `edit_distance`, `normalize`, `cer`, `warmup_cosine_scheduler`, `setup_experiment_dir`, `main` |
 | `model_tournament.py` (tournament) | `MyModel` (`MyModel()` without arguments, no downloads), `MyModel.transcribe(waveform)` (returns a `str`) | |
 | `confs/config.yml` | | the existing keys (you may add your own) |
 | `evaluate.py`, `data/` | | the whole file / folder |
@@ -244,8 +245,10 @@ Your `weights.pth` is evaluated on the private **normal** test set by the mean C
 
 | CER | Points |
 |-----|--------|
+| ≤ 0.50 | 1 |
 | ≤ 0.20 | 2 |
-| ≤ 0.10 | 4 |
+| ≤ 0.12 | 3 |
+| ≤ 0.08 | 4 |
 
 The grader loads your model as `MyModel()` with `weights.pth`, puts it in eval mode and calls
 `model.transcribe(waveform)` once per clip without gradients (`waveform`: 1-D float32 tensor, 8 kHz, on the same
@@ -254,7 +257,7 @@ device as the model). It runs on a GPU, with **no internet access** and a time l
 `python evaluate.py --data-dir data/normal/train --weights weights.pth`). Weights trained with an older PyTorch
 (e.g. 2.7 on the cluster) load fine.
 
-### 🖥️ Grading environment
+### 🧰 Grading environment
 The grader runs your `model.py` / `model_tournament.py` in a container with **Python 3.13** and:
 
 | | Packages (versions) |

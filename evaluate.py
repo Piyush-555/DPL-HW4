@@ -369,7 +369,7 @@ def run_tiny_training():
     device = train.get_device()
     m = M.MyModel().to(device)
     init = [p.detach().clone() for p in m.parameters()]
-    config = {**load_config(), "batch_size": 2, "num_workers": 0, "num_epochs": 3, "validate_every": 1}
+    config = {**load_config(), "batch_size": 2, "num_workers": 0, "num_epochs": 3, "validate_every": 1, "warmup_steps": 2}
     ds = dataset()
     tl, _ = train.create_dataloaders(ds, ds, config)
     logger = logging.getLogger("evaluate_tests")
