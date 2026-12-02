@@ -88,7 +88,7 @@ pip install -r requirements.txt
 ```
 
 ### 3️⃣ Get the dataset
-There are two tracks with the same structure: **normal** (the homework) and **tournament** (optional, see
+The dataset is available to download via GDrive or located on the cluster (preferred, as you can directly use it).  There are two tracks with the same structure: **normal** (the homework) and **tournament** (optional, see
 [Tournament](#-tournament-additional-part)). Both have the same sentences, senders and recording conditions (clean
 and weak signals, noise, other stations nearby); the tournament adds two things:
 
@@ -100,8 +100,8 @@ and weak signals, noise, other stations nearby); the tournament adds two things:
 | Version | Where | Use it for |
 |---------|-------|------------|
 | **dummy** (20 clips per track) | `data/` in this repository | Writing and debugging your code on your own computer |
-| **full normal** (80 000 clips, 333 h of audio) | [`hw4_normal.zip`](https://drive.google.com/file/d/1qaXyHFQakcwfqMJM2P5zqrOAtaGVh57n/view) (19 GB) | The real training of the homework |
-| **full tournament** (160 000 clips, 779 h) | [`hw4_tournament.zip`](https://drive.google.com/file/d/1n-PZ1IPi3v0hkrcMqAcTTzXhn3VpdhRy/view) (45 GB) | The tournament (optional) |
+| **full normal** (80 000 clips, 333 h of audio) | [`hw4_normal.zip`](https://drive.google.com/file/d/1qaXyHFQakcwfqMJM2P5zqrOAtaGVh57n/view) (19 GB) or it's located in `/mnt/datasets/dpl/hw4_normal/` | The real training of the homework |
+| **full tournament** (160 000 clips, 779 h) | [`hw4_tournament.zip`](https://drive.google.com/file/d/1n-PZ1IPi3v0hkrcMqAcTTzXhn3VpdhRy/view) (45 GB) or `/mnt/datasets/dpl/hw4_tournament/` | The tournament (optional) |
 
 All files: the [Google Drive folder](https://drive.google.com/drive/folders/1_TkwIuYOI1FAmIcNwBSsRscm_6PxvIYI), with [`SHA256SUMS`](https://drive.google.com/file/d/1f2wcSZtUKfdI0BdEPam9nTavTfjzRIsK/view) to check the downloads. Download them where
 you train (e.g. on the GPU cluster, with `pip install --user gdown` and `gdown <file id>`; the id is the part of the
