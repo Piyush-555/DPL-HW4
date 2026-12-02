@@ -89,7 +89,13 @@ pip install -r requirements.txt
 
 ### 3️⃣ Get the dataset
 There are two tracks with the same structure: **normal** (the homework) and **tournament** (optional, see
-[Tournament](#-tournament-additional-part)).
+[Tournament](#-tournament-additional-part)). Both have the same sentences, senders and recording conditions (clean
+and weak signals, noise, other stations nearby); the tournament adds two things:
+
+| | Normal | Tournament |
+|---|---|---|
+| Morse alphabet | standard Morse | one of a few different Morse alphabets per clip, **announced at the start** of the clip (in standard Morse) |
+| Sender mistakes | none | sometimes **keying mistakes** (wrong dits / dahs); the label is still the **intended** text |
 
 | Version | Where | Use it for |
 |---------|-------|------------|
@@ -323,6 +329,9 @@ Keep the interface of [What you must not change](#-what-you-must-not-change).
 Morse models or libraries.
 ✅ **Tournament**: pretrained models and transfer learning are allowed, or any other architecture trained from scratch.
 ✅ Train on the provided data; augmenting it is fine.
+
+### ❓ Questions
+Contact **piyush.raikwar@cvut.cz**.
 
 ### 📝 Plagiarism Policy
 ✅ You are **strongly encouraged** to discuss ideas and approaches with your peers.
