@@ -1,10 +1,12 @@
 # 📻 DPL HW4 - Morse Code Transcription
 
+**Edit 1: Deadline extended to 10.01.2027**
+
 This repository contains the code template for the fourth homework assignment of the **DPL course at CTU**. The task is
 to train a network that listens to a radio recording of **Morse code** and writes down the text that was sent:
 **audio in, text out**.
 
-> ⏰ **Deadline: 20.12.2026 23:59**
+> ⏰ **Deadline: 10.01.2027 23:59**
 >
 > ⚠️ **Homework (normal track, 10 points)**: complete the template (`model.py`, `train.py`) and improve it as you like
 > (architecture, hyperparameters, features, training), but train it **from scratch**: no pretrained models or weights.
